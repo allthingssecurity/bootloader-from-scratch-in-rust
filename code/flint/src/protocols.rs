@@ -63,4 +63,7 @@ pub struct File {
         size: &mut usize,
         room: *mut u8,
     ) -> Status,
+    _write: usize,
+    pub get_position: extern "efiapi" fn(&File, &mut u64) -> Status,
+    pub set_position: extern "efiapi" fn(&File, u64) -> Status,
 }

@@ -58,7 +58,13 @@ pub struct KeyPress {
 pub struct BootServices {
     _header: [usize; 3],
     _priorities: [usize; 2],
-    _memory: [usize; 5],
+    pub allocate_pages: extern "efiapi" fn(
+        how: u32,
+        kind: u32,
+        pages: usize,
+        address: &mut u64,
+    ) -> Status,
+    _memory: [usize; 4],
     pub create_event: extern "efiapi" fn(
         kind: u32,
         priority: usize,

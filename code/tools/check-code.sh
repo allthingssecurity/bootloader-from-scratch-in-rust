@@ -9,6 +9,8 @@ cargo fmt --all --check
 cargo clippy --quiet --package lab --all-targets -- -D warnings
 cargo clippy --quiet --package flint --target x86_64-unknown-uefi \
     -- -D warnings
+cargo clippy --quiet --package spark --target x86_64-unknown-none \
+    -- -D warnings
 cargo test --quiet --workspace
 if awk 'length > 80 { print FILENAME ": " $0; bad = 1 } END { exit !bad }' \
     */src/*.rs

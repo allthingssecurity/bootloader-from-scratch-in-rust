@@ -1,5 +1,5 @@
 [workspace]
-members = ["flint", "lab"]
+members = ["flint", "lab", "spark"]
 # Plain cargo commands in this folder are about the lab, because only the lab
 # runs on your own computer. The lab builds flint with the right settings.
 default-members = ["lab"]

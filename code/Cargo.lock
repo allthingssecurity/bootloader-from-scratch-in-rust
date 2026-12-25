@@ -9,3 +9,7 @@ version = "0.1.0"
 [[package]]
 name = "lab"
 version = "0.1.0"
+
+[[package]]
+name = "spark"
+version = "0.1.0"

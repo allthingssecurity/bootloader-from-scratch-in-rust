@@ -26,7 +26,9 @@ pub fn target() -> PathBuf {
 pub fn prepare() -> Result<(), Problem> {
     let flint = build("flint", "x86_64-unknown-uefi", "flint.efi")?;
     // This is the one place where every PC looks for a file to start.
-    put(&flint, "EFI/BOOT/BOOTX64.EFI")
+    put(&flint, "EFI/BOOT/BOOTX64.EFI")?;
+    let spark = build("spark", "x86_64-unknown-none", "spark")?;
+    put(&spark, "spark")
 }
 
 /// Build one of our programs for the pretend PC.

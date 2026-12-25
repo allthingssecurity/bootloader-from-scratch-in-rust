@@ -9,6 +9,8 @@ const MOST_ENTRIES: usize = 8;
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Entry<'a> {
     pub name: &'a str,
+    /// The file of a kernel of our own.
+    pub kernel: &'a str,
 }
 
 /// Everything the file says.
@@ -45,6 +47,13 @@ impl<'a> Settings<'a> {
         Ok(())
     }
 
+    /// The entry that the lines after a name belong to.
+    fn last(&mut self) -> Result<&mut Entry<'a>, &'static str> {
+        self.entries[..self.count]
+            .last_mut()
+            .ok_or("a name has to come first")
+    }
+
     /// Follow one line of the file.
     fn follow(&mut self, line: &'a str) -> Result<(), &'static str> {
         let (word, rest) = line.split_once(' ').unwrap_or((line, ""));
@@ -56,7 +65,11 @@ impl<'a> Settings<'a> {
             "wait" => {
                 self.seconds = rest.parse().map_err(|_| "not a number")?;
             }
-            "name" => self.add(Entry { name: rest })?,
+            "name" => self.add(Entry {
+                name: rest,
+                ..Entry::default()
+            })?,
+            "kernel" => self.last()?.kernel = rest,
             _ => return Err("flint does not know the first word"),
         }
         Ok(())
@@ -111,6 +124,14 @@ mod tests {
         let empty = "the file ends, and there was no name";
         assert_eq!(mistake("# nothing\n"), (1, empty));
         assert_eq!(mistake(""), (0, empty));
+    }
+
+    #[test]
+    fn a_kernel_belongs_to_the_name_before_it() {
+        let settings = read("name A\nkernel spark\nname B").unwrap();
+        assert_eq!(settings.entries()[0].kernel, "spark");
+        assert_eq!(settings.entries()[1].kernel, "");
+        assert_eq!(mistake("kernel spark"), (1, "a name has to come first"));
     }
 
     #[test]

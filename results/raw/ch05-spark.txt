@@ -1,0 +1,11 @@
+  What shall we start?
+
+   > Spark, a kernel of our own
+     Start the library's computer
+
+  Starting the marked line in 1 s.
+
+You chose: Spark, a kernel of our own
+  388 bytes at 0x2000000
+  131 bytes at 0x2001190
+Hello from spark, a kernel of our own.

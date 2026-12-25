@@ -3,6 +3,7 @@
 
 wait 5
 
+name Spark, a kernel of our own
+kernel spark
+
 name Start the library's computer
-name Try the new system
-name Look for mistakes

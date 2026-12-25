@@ -1,0 +1,43 @@
+//! Starting a kernel of our own.
+
+use crate::disk::{Disk, Reason};
+use crate::memory::PAGE;
+use crate::uefi::SystemTable;
+use flint::elf::{self, Kernel};
+
+impl SystemTable {
+    /// Start a kernel. This comes back only if something is wrong.
+    pub fn start_kernel(&self, disk: &Disk, name: &str) -> Result<(), Reason> {
+        let file = disk.read_file(self, name)?;
+        let kernel = elf::read(file)?;
+        self.put_in_place(&kernel)?;
+
+        // SAFETY: the kernel's file says that the program begins here, and
+        // its pieces are in their places.
+        let start = unsafe {
+            core::mem::transmute::<usize, extern "sysv64" fn() -> !>(
+                kernel.entry,
+            )
+        };
+        start()
+    }
+
+    /// Copy each piece of the kernel to its address.
+    fn put_in_place(&self, kernel: &Kernel) -> Result<(), Reason> {
+        let (from, to) = kernel.from_to();
+        let from = from - from % PAGE;
+        // This memory is all zeros, so only the bytes have to be copied.
+        let memory = self.memory_at(from, to - from)?;
+        for piece in kernel.pieces() {
+            let start = piece.address - from;
+            let end = start + piece.bytes.len();
+            memory[start..end].copy_from_slice(piece.bytes);
+            self.say(format_args!(
+                "  {} bytes at {:#x}\n",
+                piece.bytes.len(),
+                piece.address,
+            ));
+        }
+        Ok(())
+    }
+}

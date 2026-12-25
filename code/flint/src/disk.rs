@@ -61,6 +61,31 @@ impl Disk {
         str::from_utf8(&room[..size]).map_err(|_| "the file is not plain text")
     }
 
+    /// Read a file of any size into memory of its own.
+    pub fn read_file(
+        &self,
+        firmware: &SystemTable,
+        name: &str,
+    ) -> Result<&'static [u8], Reason> {
+        const THE_END: u64 = u64::MAX;
+        let file = self.open(name)?;
+        // The place where a file ends is also its size.
+        let mut end = 0;
+        (file.set_position)(file, THE_END);
+        (file.get_position)(file, &mut end);
+        (file.set_position)(file, 0);
+
+        let mut size = end as usize;
+        let room = firmware.memory(size)?;
+        // SAFETY: there is room for `size` bytes.
+        let status = unsafe { (file.read)(file, &mut size, room.as_mut_ptr()) };
+        (file.close)(file);
+        if status != 0 || size as u64 != end {
+            return Err("the file cannot be read");
+        }
+        Ok(&room[..size])
+    }
+
     fn open(&self, name: &str) -> Result<&'static File, Reason> {
         const TO_READ: u64 = 1;
         // The firmware wants two bytes for each letter, and a zero at the end.

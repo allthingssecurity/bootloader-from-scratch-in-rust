@@ -4,7 +4,9 @@
 #![no_main]
 
 mod disk;
+mod kernel;
 mod keyboard;
+mod memory;
 mod menu;
 mod protocols;
 mod screen;
@@ -44,7 +46,10 @@ fn start_a_system(flint: Handle, firmware: &SystemTable) -> Result<(), Reason> {
     let chosen = menu::choose(firmware, names, settings.seconds);
     let entry = entries[chosen];
     firmware.say(format_args!("\nYou chose: {}\n", entry.name));
-    Ok(())
+    if entry.kernel.is_empty() {
+        return Err("this name has no kernel yet");
+    }
+    firmware.start_kernel(&disk, entry.kernel)
 }
 
 /// Do nothing, so that the text stays on the screen.

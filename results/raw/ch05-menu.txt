@@ -1,0 +1,6 @@
+  What shall we start?
+
+   > Spark, a kernel of our own
+     Start the library's computer
+
+  Starting the marked line in 5 s.

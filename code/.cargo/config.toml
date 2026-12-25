@@ -1,3 +1,10 @@
 # The build folder: target/ at the root of this checkout.
 [build]
 target-dir = "../target"
+
+# spark has one fixed place in memory, 32 MiB from the bottom.
+[target.x86_64-unknown-none]
+rustflags = [
+    "-C", "relocation-model=static",
+    "-C", "link-arg=--image-base=0x2000000",
+]
