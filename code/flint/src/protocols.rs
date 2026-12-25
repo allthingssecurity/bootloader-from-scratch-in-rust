@@ -107,6 +107,45 @@ impl Protocol for Graphics {
     );
 }
 
+/// A disk as a row of blocks, without files.
+#[repr(C)]
+pub struct BlockDisk {
+    _revision: u64,
+    pub media: &'static Media,
+    _reset: usize,
+    pub read: unsafe extern "efiapi" fn(
+        &BlockDisk,
+        media: u32,
+        first_block: u64,
+        size: usize,
+        room: *mut u8,
+    ) -> Status,
+    pub write: unsafe extern "efiapi" fn(
+        &BlockDisk,
+        media: u32,
+        first_block: u64,
+        size: usize,
+        bytes: *const u8,
+    ) -> Status,
+    pub flush: extern "efiapi" fn(&BlockDisk) -> Status,
+}
+
+#[repr(C)]
+pub struct Media {
+    pub number: u32,
+    _yes_or_no: [u8; 5],
+    pub block_size: u32,
+}
+
+impl Protocol for BlockDisk {
+    const NUMBER: Guid = Guid(
+        0x964e_5b21,
+        0x6459,
+        0x11d2,
+        [0x8e, 0x39, 0x00, 0xa0, 0xc9, 0x69, 0x72, 0x3b],
+    );
+}
+
 /// The number that belongs to the name of a place.
 pub const PATH: Guid = Guid(
     0x0957_6e91,

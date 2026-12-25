@@ -5,10 +5,16 @@ use crate::screen::Colour;
 use crate::uefi::SystemTable;
 
 /// Let the person choose, and return the number of the choice, counted
-/// from 0. If nobody touches a key in time, the marked line is chosen.
-pub fn choose(firmware: &SystemTable, names: &[&str], seconds: u32) -> usize {
+/// from 0. If nobody touches a key in time, the marked line is chosen. At
+/// the beginning that is the line `first`.
+pub fn choose(
+    firmware: &SystemTable,
+    names: &[&str],
+    first: usize,
+    seconds: u32,
+) -> usize {
     let clock = firmware.start_clock();
-    let mut marked = 0;
+    let mut marked = first;
     let mut seconds_left = Some(seconds);
     loop {
         draw(firmware, names, marked, seconds_left);

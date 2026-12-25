@@ -87,12 +87,14 @@ pub fn find() -> Result<Parts, Problem> {
 
 /// The command that starts the PC with this folder as its disk. The PC
 /// keeps its own files in the folder `place`. With an owner, the PC has
-/// Secure Boot switched on and trusts only that owner.
+/// Secure Boot switched on and trusts only that owner. A notebook is one
+/// more disk.
 pub fn command(
     parts: &Parts,
     disk: &Path,
     place: &Path,
     owner: Option<&Certificate>,
+    notebook: Option<&Path>,
 ) -> Result<Command, Problem> {
     // The firmware writes its settings, so it gets a copy of its own.
     let settings = place.join("settings.fd");
@@ -128,6 +130,11 @@ pub fn command(
         let protected = "driver=cfi.pflash01,property=secure,value=on";
         qemu.args(["-global", protected]);
     }
+    if let Some(notebook) = notebook {
+        let notebook = in_an_option(notebook);
+        qemu.arg("-drive")
+            .arg(format!("if=virtio,format=raw,file={notebook}"));
+    }
     Ok(qemu)
 }
 
@@ -141,8 +148,10 @@ pub fn start(
     parts: &Parts,
     disk: &Path,
     owner: Option<&Certificate>,
+    notebook: Option<&Path>,
 ) -> Result<(), Problem> {
-    command(parts, disk, &disk::target().join("computer"), owner)?
+    let place = disk::target().join("computer");
+    command(parts, disk, &place, owner, notebook)?
         .status()
         .map(|_| ())
         .map_err(|error| format!("QEMU does not start: {error}"))

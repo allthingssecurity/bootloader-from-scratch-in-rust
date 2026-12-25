@@ -1,13 +1,13 @@
 //! The scenes with a firmware that checks what it starts.
 
-use crate::check::Step::{Picture, Press, Save, See};
+use crate::check::Step::{Press, See};
 use crate::check::{On, Scene};
 use crate::scenes::{DOWN, ENTER};
 use std::path::PathBuf;
 use std::{fs, io};
 
 /// Change one bit in the middle of a file.
-fn spoil(place: PathBuf) -> io::Result<()> {
+pub fn spoil(place: PathBuf) -> io::Result<()> {
     let mut bytes = fs::read(&place)?;
     let middle = bytes.len() / 2;
     bytes[middle] ^= 1;
@@ -15,24 +15,19 @@ fn spoil(place: PathBuf) -> io::Result<()> {
 }
 
 pub fn all() -> Vec<Scene> {
-    let start_linux = [See("in 5 s."), Press(DOWN), Press(ENTER)];
+    let start_linux = [See("in 5 s."), Press(ENTER)];
     vec![
         Scene {
             name: "the firmware refuses a flint without a signature",
             on: On::PlainDiskChecked,
             change: |_| Ok(()),
-            steps: vec![
-                See("Access Denied"),
-                Save("ch08-unsigned"),
-                Picture("ch08-unsigned"),
-            ],
+            steps: vec![See("Access Denied")],
         },
         Scene {
             name: "everything is signed, and Linux starts",
             on: On::SignedDisk,
             change: |_| Ok(()),
-            steps: [&start_linux[..], &[See("~ #"), Save("ch08-signed")]]
-                .concat(),
+            steps: [&start_linux[..], &[See("~ #")]].concat(),
         },
         Scene {
             name: "everything is signed, and spark starts",
@@ -40,6 +35,7 @@ pub fn all() -> Vec<Scene> {
             change: |_| Ok(()),
             steps: vec![
                 See("in 5 s."),
+                Press(DOWN),
                 Press(ENTER),
                 See("The picture is ready."),
             ],
@@ -48,7 +44,7 @@ pub fn all() -> Vec<Scene> {
             name: "one bit of flint",
             on: On::SignedDisk,
             change: |disk| spoil(disk.join("EFI/BOOT/BOOTX64.EFI")),
-            steps: vec![See("Access Denied"), Save("ch08-flint-changed")],
+            steps: vec![See("Access Denied")],
         },
         Scene {
             name: "one bit of the Linux kernel",
@@ -56,10 +52,7 @@ pub fn all() -> Vec<Scene> {
             change: |disk| spoil(disk.join("system-1/vmlinuz")),
             steps: [
                 &start_linux[..],
-                &[
-                    See("the firmware refuses the kernel."),
-                    Save("ch08-kernel-changed"),
-                ],
+                &[See("the firmware refuses the kernel.")],
             ]
             .concat(),
         },
@@ -82,11 +75,7 @@ pub fn all() -> Vec<Scene> {
             change: |disk| spoil(disk.join("system-1/initrd")),
             steps: [
                 &start_linux[..],
-                &[
-                    See("a file has been changed since it was signed."),
-                    Save("ch08-initial-disk-changed"),
-                    Picture("ch08-initial-disk-changed"),
-                ],
+                &[See("a file has been changed since it was signed.")],
             ]
             .concat(),
         },
@@ -96,6 +85,7 @@ pub fn all() -> Vec<Scene> {
             change: |disk| spoil(disk.join("spark")),
             steps: vec![
                 See("in 5 s."),
+                Press(DOWN),
                 Press(ENTER),
                 See("a file has been changed since it was signed."),
             ],
@@ -108,10 +98,7 @@ pub fn all() -> Vec<Scene> {
                 let text = fs::read_to_string(&place)?;
                 fs::write(place, text.replace("quiet", "quiet debug"))
             },
-            steps: vec![
-                See("flint.txt has been changed since it was signed."),
-                Save("ch08-settings-changed"),
-            ],
+            steps: vec![See("flint.txt has been changed since it was signed.")],
         },
     ]
 }

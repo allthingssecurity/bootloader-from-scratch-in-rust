@@ -2,7 +2,7 @@
 
 use crate::check::Step::{Press, See};
 use crate::check::{On, Scene};
-use crate::scenes_signed;
+use crate::{scenes_signed, scenes_updated};
 use std::fs;
 
 /// What a keyboard sends for these keys.
@@ -16,6 +16,7 @@ pub fn all() -> Vec<Scene> {
     scenes.extend(spark());
     scenes.extend(linux());
     scenes.extend(scenes_signed::all());
+    scenes.extend(scenes_updated::all());
     scenes
 }
 
@@ -27,15 +28,16 @@ fn menu() -> Vec<Scene> {
         steps: vec![
             See("in 5 s."),
             Press(DOWN),
-            See("> Linux, system 1"),
-            Press(UP),
             See("> Spark, a kernel of our own"),
+            Press(UP),
+            See("> Linux, system 1"),
             Press(DOWN),
             // The mark stops at the last line.
             Press(DOWN),
-            See("> Linux, system 1"),
+            See("> Spark, a kernel of our own"),
             Press(ENTER),
-            See("You chose: Linux, system 1"),
+            See("You chose: Spark, a kernel of our own"),
+            See("The picture is ready."),
         ],
     }]
 }
@@ -91,20 +93,12 @@ fn settings() -> Vec<Scene> {
 fn spark() -> Vec<Scene> {
     vec![
         Scene {
-            name: "spark starts by itself after the countdown",
-            on: On::PlainDisk,
-            change: |_| Ok(()),
-            steps: vec![
-                See("Hello from spark, a kernel of our own."),
-                See("The picture is ready."),
-            ],
-        },
-        Scene {
             name: "a kernel's file that is only text",
             on: On::PlainDisk,
             change: |disk| fs::write(disk.join("spark"), "Not a kernel."),
             steps: vec![
                 See("in 5 s."),
+                Press(DOWN),
                 Press(ENTER),
                 See("Nothing was started: the file is not a kernel."),
             ],
@@ -115,6 +109,7 @@ fn spark() -> Vec<Scene> {
             change: |disk| fs::remove_file(disk.join("spark")),
             steps: vec![
                 See("in 5 s."),
+                Press(DOWN),
                 Press(ENTER),
                 See("Nothing was started: the file is not on the disk."),
             ],
@@ -130,8 +125,6 @@ fn linux() -> Vec<Scene> {
             change: |_| Ok(()),
             steps: vec![
                 See("in 5 s."),
-                Press(DOWN),
-                See("> Linux, system 1"),
                 Press(ENTER),
                 See("~ #"),
                 Press("busybox uname -a\r"),
@@ -159,7 +152,6 @@ fn linux() -> Vec<Scene> {
             },
             steps: vec![
                 See("in 5 s."),
-                Press(DOWN),
                 Press(ENTER),
                 See(
                     "Nothing was started: the firmware cannot load the kernel.",

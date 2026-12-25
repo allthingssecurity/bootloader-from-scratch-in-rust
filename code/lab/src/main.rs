@@ -2,6 +2,7 @@
 //!
 //! `cargo run -- start` builds flint and starts it in QEMU, a pretend PC.
 
+mod archive;
 mod check;
 mod chip;
 mod computer;
@@ -12,9 +13,11 @@ mod linux;
 mod pc;
 mod scenes;
 mod scenes_signed;
+mod scenes_updated;
 mod screen;
 mod seal;
 mod signature;
+mod update;
 
 use std::path::Path;
 use std::process::ExitCode;
@@ -30,6 +33,8 @@ Usage: cargo run -- WORD
   sign       sign a copy of the disk with a key of your own
   secure     start the signed disk; the firmware checks it
   spoil FILE change one bit of a file on the signed disk
+  update     put a new system on the signed disk, beside the old one
+  update broken   the same, with a system that cannot start
   check      try every scene without a window and compare";
 
 fn main() -> ExitCode {
@@ -42,6 +47,8 @@ fn main() -> ExitCode {
         ["secure"] => secure(&seal::folder()),
         ["secure", "disk"] => secure(&disk::folder()),
         ["spoil", file] => seal::spoil(file),
+        ["update"] => install(false),
+        ["update", "broken"] => install(true),
         ["check"] => check::all(None),
         ["check", folder] => check::all(Some(Path::new(folder))),
         _ => Err(HELP.to_string()),
@@ -63,12 +70,22 @@ fn start() -> Result<(), Problem> {
     }
     println!("Starting the pretend PC. Close its window to switch it off.");
     println!("Linux will talk to you here, in the terminal.");
-    computer::start(&parts, &disk::folder(), None)
+    computer::start(&parts, &disk::folder(), None, None)
 }
 
 fn sign() -> Result<(), Problem> {
     seal::sign(&seal::folder())?;
+    // The disk begins again with system 1, and the notebook with no notes.
+    update::new_notebook(&update::notebook(), "empty")?;
     println!("Done. The signed copy of the disk is in the folder signed.");
+    Ok(())
+}
+
+fn install(broken: bool) -> Result<(), Problem> {
+    let notebook = update::notebook();
+    update::make_notebook(&notebook)?;
+    let number = update::install(&seal::folder(), &notebook, broken)?;
+    println!("System {number} is on the signed disk, beside the old one.");
     Ok(())
 }
 
@@ -81,5 +98,7 @@ fn secure(disk: &Path) -> Result<(), Problem> {
     }
     let owner = key::certificate()?;
     println!("Starting the pretend PC. It checks what it starts.");
-    computer::start(&parts, disk, Some(&owner))
+    let notebook = update::notebook();
+    update::make_notebook(&notebook)?;
+    computer::start(&parts, disk, Some(&owner), Some(&notebook))
 }

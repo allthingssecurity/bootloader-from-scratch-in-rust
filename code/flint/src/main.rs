@@ -12,6 +12,7 @@ mod keyboard;
 mod linux;
 mod memory;
 mod menu;
+mod notebook;
 mod protocols;
 mod screen;
 mod uefi;
@@ -19,6 +20,8 @@ mod uefi;
 use core::panic::PanicInfo;
 use disk::Reason;
 use flint::settings::{self, Mistake};
+use flint::tries;
+use notebook::Notebook;
 use uefi::{Handle, Status, SystemTable};
 
 /// The firmware starts flint here.
@@ -48,9 +51,17 @@ fn start_a_system(flint: Handle, firmware: &SystemTable) -> Result<(), Reason> {
 
     let entries = settings.entries();
     let names = &settings.names()[..entries.len()];
-    let chosen = menu::choose(firmware, names, settings.seconds);
+    let mut notebook = firmware.find_notebook();
+    let note = notebook.as_ref().and_then(Notebook::text);
+    let first = tries::first_to_start(entries, note);
+    let chosen = menu::choose(firmware, names, first, settings.seconds);
     let entry = entries[chosen];
     firmware.say(format_args!("\nYou chose: {}\n", entry.name));
+    if entry.tries > 0 {
+        let notebook = notebook.as_mut().ok_or("the notebook is missing")?;
+        notebook.count_one_try(&entry)?;
+        firmware.say(format_args!("  {}\n", notebook.text().unwrap_or("")));
+    }
     if !entry.linux.is_empty() {
         return firmware.start_linux(flint, &disk, &entry);
     }

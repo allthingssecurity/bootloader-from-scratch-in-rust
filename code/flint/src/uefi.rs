@@ -104,7 +104,15 @@ pub struct BootServices {
         extern "efiapi" fn(thing: Handle, &Guid, table: usize) -> Status,
     pub handle_protocol:
         unsafe extern "efiapi" fn(Handle, &Guid, *mut usize) -> Status,
-    _find_things: [usize; 5],
+    _find_things: [usize; 2],
+    pub locate_handle: unsafe extern "efiapi" fn(
+        how: u32,
+        &Guid,
+        nothing: usize,
+        size: &mut usize,
+        list: *mut Handle,
+    ) -> Status,
+    _find_other_things: [usize; 2],
     pub load_image: unsafe extern "efiapi" fn(
         from_boot_list: bool,
         flint: Handle,

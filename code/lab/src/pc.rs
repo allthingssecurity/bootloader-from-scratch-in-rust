@@ -41,12 +41,13 @@ impl Pc {
         disk: &Path,
         place: &Path,
         owner: Option<&Certificate>,
+        notebook: Option<&Path>,
     ) -> Result<Pc, Problem> {
         // The name of this file has to be short, or the system refuses it.
         let name = place.file_name().unwrap().to_string_lossy();
         let number = std::process::id();
         let orders = std::env::temp_dir().join(format!("{number}-{name}"));
-        let mut qemu = computer::command(parts, disk, place, owner)?
+        let mut qemu = computer::command(parts, disk, place, owner, notebook)?
             .args(["-display", "none", "-monitor"])
             .arg(format!("unix:{},server,nowait", orders.display()))
             .stdin(Stdio::piped())

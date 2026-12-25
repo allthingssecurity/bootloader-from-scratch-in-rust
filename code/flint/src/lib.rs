@@ -8,3 +8,4 @@ pub mod elf;
 pub mod memory_map;
 pub mod settings;
 pub mod sha256;
+pub mod tries;

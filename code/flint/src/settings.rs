@@ -17,6 +17,10 @@ pub struct Entry<'a> {
     pub options: &'a str,
     /// The fingerprint of the kernel of our own, or of the initial disk.
     pub fingerprint: &'a str,
+    /// The name that the notebook uses, and how often to try this system.
+    /// Zero means that nobody counts.
+    pub system: &'a str,
+    pub tries: u32,
 }
 
 /// Everything the file says.
@@ -80,6 +84,13 @@ impl<'a> Settings<'a> {
             "initrd" => self.last()?.initrd = rest,
             "options" => self.last()?.options = rest,
             "sha256" => self.last()?.fingerprint = rest,
+            "tries" => {
+                let (system, tries) =
+                    rest.split_once(' ').ok_or("a number is missing")?;
+                let entry = self.last()?;
+                entry.system = system;
+                entry.tries = tries.parse().map_err(|_| "not a number")?;
+            }
             _ => return Err("flint does not know the first word"),
         }
         Ok(())
@@ -153,6 +164,15 @@ mod tests {
         assert_eq!(entry.options, "quiet x=/bin/sh");
         let signed = read("name L\nsha256 12ab\n").unwrap();
         assert_eq!(signed.entries()[0].fingerprint, "12ab");
+    }
+
+    #[test]
+    fn tries_have_a_name_and_a_number() {
+        let settings = read("name A\ntries system-2 3").unwrap();
+        let entry = settings.entries()[0];
+        assert_eq!((entry.system, entry.tries), ("system-2", 3));
+        let missing = "a number is missing";
+        assert_eq!(mistake("name A\ntries system-2"), (2, missing));
     }
 
     #[test]

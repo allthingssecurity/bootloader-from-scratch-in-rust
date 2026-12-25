@@ -1,0 +1,22 @@
+# What the library's computer can start.
+# flint reads this file each time the computer is switched on.
+
+wait 5
+
+name Linux, system 2
+linux system-2/vmlinuz
+initrd system-2/initrd
+sha256 b5bcdf4b8124875871688f212c294b173cb7bf540881c67cb464eb8ecf96552c
+options console=ttyS0 quiet panic=3 rdinit=/start
+tries system-2 3
+
+name Linux, system 1
+linux system-1/vmlinuz
+initrd system-1/initrd
+sha256 229a8c43670fb2bebcfa8d8970cd91db64475b96ac00e7b949f6b681ff61c878
+options console=ttyS0 quiet rdinit=/bin/sh
+
+name Spark, a kernel of our own
+kernel spark
+sha256 29eebb3539afb65a366c41cf1998eb9cd704f65c726c886de4fec0c28af4d2c6
+

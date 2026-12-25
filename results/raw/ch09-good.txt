@@ -1,0 +1,13 @@
+  What shall we start?
+
+   > Linux, system 2
+     Linux, system 1
+     Spark, a kernel of our own
+
+  Starting the marked line in 1 s.
+
+You chose: Linux, system 2
+  notebook: system-2 tries left: 2
+Good morning, Martha. This is system 2.
+/bin/sh: can't access tty; job control turned off
+~ #
