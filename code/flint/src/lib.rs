@@ -1,0 +1,6 @@
+//! The parts of flint that need nothing from the firmware. They can be
+//! tested on any computer: `cargo test --package flint`.
+
+#![cfg_attr(not(test), no_std)]
+
+pub mod settings;

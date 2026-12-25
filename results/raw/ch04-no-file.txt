@@ -1,0 +1,3 @@
+Nothing was started: the file is not on the disk.
+
+Press a key to start over.

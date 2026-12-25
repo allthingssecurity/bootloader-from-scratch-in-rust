@@ -3,32 +3,48 @@
 #![no_std]
 #![no_main]
 
+mod disk;
 mod keyboard;
 mod menu;
+mod protocols;
 mod screen;
 mod uefi;
 
 use core::panic::PanicInfo;
-use uefi::{Status, SystemTable};
-
-const CHOICES: [&str; 3] = [
-    "Start the library's computer",
-    "Try the new system",
-    "Look for mistakes",
-];
-const SECONDS_TO_CHOOSE: u32 = 5;
+use disk::Reason;
+use flint::settings::{self, Mistake};
+use uefi::{Handle, Status, SystemTable};
 
 /// The firmware starts flint here.
 #[unsafe(no_mangle)]
-extern "efiapi" fn efi_main(_flint: usize, firmware: &SystemTable) -> Status {
+extern "efiapi" fn efi_main(flint: Handle, firmware: &SystemTable) -> Status {
     firmware.stop_watchdog();
     loop {
         firmware.clear_screen();
-        let chosen = menu::choose(firmware, &CHOICES, SECONDS_TO_CHOOSE);
-        let choice = CHOICES[chosen];
-        firmware.say(format_args!("\nYou chose: {choice}\n"));
+        if let Err(reason) = start_a_system(flint, firmware) {
+            firmware.say(format_args!("\nNothing was started: {reason}.\n"));
+        }
         menu::pause(firmware);
     }
+}
+
+/// Read the settings, show the menu and do what was chosen.
+fn start_a_system(flint: Handle, firmware: &SystemTable) -> Result<(), Reason> {
+    let disk = firmware.open_disk(flint)?;
+    let mut room = [0; 4096];
+    let text = disk.read_text("flint.txt", &mut room)?;
+    let settings = settings::read(text).map_err(|mistake| {
+        let Mistake { line, what } = mistake;
+        firmware.say(format_args!("\nflint.txt, line {line}: {what}.\n"));
+        "there is a mistake in flint.txt"
+    })?;
+
+    let entries = settings.entries();
+    let names = &settings.names()[..entries.len()];
+    let chosen = menu::choose(firmware, names, settings.seconds);
+    let entry = entries[chosen];
+    firmware.say(format_args!("\nYou chose: {}\n", entry.name));
+    Ok(())
 }
 
 /// Do nothing, so that the text stays on the screen.

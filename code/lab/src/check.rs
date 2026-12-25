@@ -4,7 +4,7 @@ use crate::computer::{self, Parts};
 use crate::screen::Screen;
 use crate::{Problem, disk, scenes};
 use std::fs;
-use std::io::{Read, Write};
+use std::io::{self, Read, Write};
 use std::os::unix::net::UnixStream;
 use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, Stdio};
@@ -21,6 +21,8 @@ const QUIET: Duration = Duration::from_millis(200);
 
 pub struct Scene {
     pub name: &'static str,
+    /// What to change on the disk before the PC is switched on.
+    pub change: fn(disk: &Path) -> io::Result<()>,
     pub steps: Vec<Step>,
 }
 
@@ -88,7 +90,12 @@ fn play(
     place: &Path,
     results: Option<&Path>,
 ) -> Result<(), Problem> {
-    let mut pc = Pc::switch_on(parts, &disk::folder(), place)?;
+    // Each scene has a disk of its own, so that it can change it.
+    let disk = place.join("disk");
+    disk::copy_folder(&disk::folder(), &disk)
+        .and_then(|()| (scene.change)(&disk))
+        .map_err(|error| format!("cannot prepare the disk: {error}"))?;
+    let mut pc = Pc::switch_on(parts, &disk, place)?;
     for step in &scene.steps {
         match step {
             Step::See(text) => pc.wait_for(text)?,

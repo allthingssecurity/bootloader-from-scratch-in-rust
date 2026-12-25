@@ -1,0 +1,66 @@
+//! Tables that belong to one thing, such as a disk. The firmware calls them
+//! protocols, and finds them by a number.
+
+use crate::uefi::{Handle, Status};
+
+/// The number of a protocol. No two protocols in the world have the same.
+#[repr(C)]
+pub struct Guid(u32, u16, u16, [u8; 8]);
+
+/// A table of functions that is found by its number.
+pub trait Protocol {
+    const NUMBER: Guid;
+}
+
+/// What the firmware knows about a program that it has loaded.
+#[repr(C)]
+pub struct LoadedImage {
+    _revision_parent_and_system: [usize; 3],
+    pub disk: Handle,
+}
+
+impl Protocol for LoadedImage {
+    const NUMBER: Guid = Guid(
+        0x5b1b_31a1,
+        0x9562,
+        0x11d2,
+        [0x8e, 0x3f, 0x00, 0xa0, 0xc9, 0x69, 0x72, 0x3b],
+    );
+}
+
+/// The files on a disk.
+#[repr(C)]
+pub struct FileSystem {
+    _revision: u64,
+    pub open_volume:
+        extern "efiapi" fn(&FileSystem, &mut Option<&'static File>) -> Status,
+}
+
+impl Protocol for FileSystem {
+    const NUMBER: Guid = Guid(
+        0x964e_5b22,
+        0x6459,
+        0x11d2,
+        [0x8e, 0x39, 0x00, 0xa0, 0xc9, 0x69, 0x72, 0x3b],
+    );
+}
+
+/// An open file or folder.
+#[repr(C)]
+pub struct File {
+    _revision: u64,
+    pub open: unsafe extern "efiapi" fn(
+        &File,
+        found: &mut Option<&'static File>,
+        name: *const u16,
+        mode: u64,
+        attributes: u64,
+    ) -> Status,
+    pub close: extern "efiapi" fn(&File) -> Status,
+    _delete: usize,
+    pub read: unsafe extern "efiapi" fn(
+        &File,
+        size: &mut usize,
+        room: *mut u8,
+    ) -> Status,
+}

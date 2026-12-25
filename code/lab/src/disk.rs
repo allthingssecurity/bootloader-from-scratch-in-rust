@@ -2,9 +2,9 @@
 //! folder on your computer: `disk/`. QEMU shows it to the PC as a disk.
 
 use crate::Problem;
-use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::{fs, io};
 
 /// The folder `code/`.
 pub fn code() -> &'static Path {
@@ -54,4 +54,22 @@ fn put(file: &Path, place: &str) -> Result<(), Problem> {
         .and_then(|()| fs::copy(file, &place_on_disk))
         .map(|_| ())
         .map_err(|error| format!("cannot write disk/{place}: {error}"))
+}
+
+/// Make `copy` the same as `folder`, whatever was in it before.
+pub fn copy_folder(folder: &Path, copy: &Path) -> io::Result<()> {
+    if copy.exists() {
+        fs::remove_dir_all(copy)?;
+    }
+    fs::create_dir_all(copy)?;
+    for item in fs::read_dir(folder)? {
+        let item = item?;
+        let place = copy.join(item.file_name());
+        if item.file_type()?.is_dir() {
+            copy_folder(&item.path(), &place)?;
+        } else {
+            fs::copy(item.path(), &place)?;
+        }
+    }
+    Ok(())
 }

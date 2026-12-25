@@ -1,7 +1,12 @@
 //! What the firmware can do for us. Only the parts that flint uses.
 
+use crate::protocols::Guid;
+
 /// The firmware's answer to a request. Zero means that it worked.
 pub type Status = usize;
+
+/// The firmware's ticket for a thing: a program, a disk.
+pub type Handle = usize;
 
 /// Something that the firmware can wait for.
 pub type Event = usize;
@@ -70,7 +75,10 @@ pub struct BootServices {
     _signal_event: usize,
     pub close_event: extern "efiapi" fn(Event) -> Status,
     _check_event: usize,
-    _things_with_functions: [usize; 9],
+    _change_protocols: [usize; 3],
+    pub handle_protocol:
+        unsafe extern "efiapi" fn(Handle, &Guid, *mut usize) -> Status,
+    _find_things: [usize; 5],
     _programs: [usize; 5],
     _count_and_stall: [usize; 2],
     pub set_watchdog: extern "efiapi" fn(

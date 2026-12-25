@@ -1,0 +1,8 @@
+# What the library's computer can start.
+# flint reads this file each time the computer is switched on.
+
+wait 5
+
+name Start the library's computer
+name Try the new system
+name Look for mistakes

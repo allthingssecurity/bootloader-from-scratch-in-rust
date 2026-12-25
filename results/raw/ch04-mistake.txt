@@ -1,0 +1,5 @@
+flint.txt, line 3: flint does not know the first word.
+
+Nothing was started: there is a mistake in flint.txt.
+
+Press a key to start over.
