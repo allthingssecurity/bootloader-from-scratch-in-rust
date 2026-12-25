@@ -1,0 +1,2 @@
+ok      nobody touches a key
+ok      down, down, down, up, Enter

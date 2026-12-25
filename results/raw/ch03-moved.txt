@@ -1,0 +1,7 @@
+  What shall we start?
+
+     Start the library's computer
+   > Try the new system
+     Look for mistakes
+
+  Arrow keys move, Enter starts.

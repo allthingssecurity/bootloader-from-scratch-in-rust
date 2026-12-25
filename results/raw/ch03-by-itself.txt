@@ -1,0 +1,11 @@
+  What shall we start?
+
+   > Start the library's computer
+     Try the new system
+     Look for mistakes
+
+  Starting the marked line in 1 s.
+
+You chose: Start the library's computer
+
+Press a key to start over.

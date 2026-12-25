@@ -28,6 +28,8 @@ pub struct Scene {
 pub enum Step {
     /// Wait until this text is on the screen.
     See(&'static str),
+    /// Press these keys, one after the other.
+    Press(&'static str),
     /// Save the text on the screen under this name.
     Save(&'static str),
     /// Save a picture of the window under this name.
@@ -90,6 +92,7 @@ fn play(
     for step in &scene.steps {
         match step {
             Step::See(text) => pc.wait_for(text)?,
+            Step::Press(keys) => pc.press(keys)?,
             Step::Save(name) => {
                 if let Some(folder) = results {
                     let file = folder.join(format!("{name}.txt"));
@@ -110,7 +113,7 @@ fn play(
 /// A running pretend PC. It is switched off when this value goes away.
 struct Pc {
     qemu: Child,
-    _keyboard: ChildStdin,
+    keyboard: ChildStdin,
     letters: Receiver<char>,
     screen: Screen,
     /// QEMU takes orders here, such as "take a picture".
@@ -143,7 +146,7 @@ impl Pc {
             .spawn()
             .map_err(|error| format!("QEMU does not start: {error}"))?;
 
-        let _keyboard = qemu.stdin.take().unwrap();
+        let keyboard = qemu.stdin.take().unwrap();
         let mut output = qemu.stdout.take().unwrap();
         let (send, letters) = mpsc::channel();
         thread::spawn(move || {
@@ -159,7 +162,7 @@ impl Pc {
         let screen = Screen::new();
         Ok(Pc {
             qemu,
-            _keyboard,
+            keyboard,
             letters,
             screen,
             orders,
@@ -184,6 +187,13 @@ impl Pc {
         }
         let screen = self.screen.text();
         Err(format!("\"{text}\" did not appear. The screen:\n{screen}"))
+    }
+
+    fn press(&mut self, keys: &str) -> Result<(), Problem> {
+        self.keyboard
+            .write_all(keys.as_bytes())
+            .and_then(|()| self.keyboard.flush())
+            .map_err(|error| format!("cannot press a key: {error}"))
     }
 
     fn take_picture(&self, file: &Path) -> Result<(), Problem> {
