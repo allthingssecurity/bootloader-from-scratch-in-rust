@@ -1,0 +1,12 @@
+[package]
+name = "flint"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+# The loader itself runs without an operating system, so it has no tests of
+# its own here. `cargo run -- check` starts it in QEMU instead.
+[[bin]]
+name = "flint"
+path = "src/main.rs"
+test = false

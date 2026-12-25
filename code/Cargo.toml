@@ -1,0 +1,18 @@
+[workspace]
+members = ["flint", "lab"]
+# Plain cargo commands in this folder are about the lab, because only the lab
+# runs on your own computer. The lab builds flint with the right settings.
+default-members = ["lab"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+# There is nothing underneath flint that could clean up after a panic.
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"

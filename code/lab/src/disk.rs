@@ -1,0 +1,57 @@
+//! Builds flint and puts it on the disk of the pretend PC. That disk is a
+//! folder on your computer: `disk/`. QEMU shows it to the PC as a disk.
+
+use crate::Problem;
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+/// The folder `code/`.
+pub fn code() -> &'static Path {
+    Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap()
+}
+
+/// The folder that the pretend PC sees as its disk.
+pub fn folder() -> PathBuf {
+    code().join("disk")
+}
+
+/// Where cargo puts what it builds. This program was built there too.
+pub fn target() -> PathBuf {
+    let lab = std::env::current_exe().expect("this program has a path");
+    lab.ancestors().nth(2).unwrap().to_path_buf()
+}
+
+/// Build everything and put it on the disk.
+pub fn prepare() -> Result<(), Problem> {
+    let flint = build("flint", "x86_64-unknown-uefi", "flint.efi")?;
+    // This is the one place where every PC looks for a file to start.
+    put(&flint, "EFI/BOOT/BOOTX64.EFI")
+}
+
+/// Build one of our programs for the pretend PC.
+fn build(
+    name: &str,
+    target_name: &str,
+    file: &str,
+) -> Result<PathBuf, Problem> {
+    let status = Command::new("cargo")
+        .args(["build", "--quiet", "--release", "--package", name])
+        .args(["--target", target_name])
+        .current_dir(code())
+        .status()
+        .map_err(|error| format!("cargo does not start: {error}"))?;
+    if !status.success() {
+        return Err(format!("{name} could not be built, see above"));
+    }
+    Ok(target().join(target_name).join("release").join(file))
+}
+
+/// Copy a file to a place on the disk.
+fn put(file: &Path, place: &str) -> Result<(), Problem> {
+    let place_on_disk = folder().join(place);
+    fs::create_dir_all(place_on_disk.parent().unwrap())
+        .and_then(|()| fs::copy(file, &place_on_disk))
+        .map(|_| ())
+        .map_err(|error| format!("cannot write disk/{place}: {error}"))
+}
