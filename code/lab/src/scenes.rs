@@ -22,7 +22,6 @@ fn menu() -> Vec<Scene> {
         change: |_| Ok(()),
         steps: vec![
             See("in 5 s."),
-            Save("ch05-menu"),
             Press(DOWN),
             See("> Start the library's computer"),
             Press(UP),
@@ -91,8 +90,9 @@ fn spark() -> Vec<Scene> {
             change: |_| Ok(()),
             steps: vec![
                 See("Hello from spark, a kernel of our own."),
-                Save("ch05-spark"),
-                Picture("ch05-spark"),
+                See("The picture is ready."),
+                Save("ch06-spark"),
+                Picture("ch06-spark"),
             ],
         },
         Scene {
@@ -102,7 +102,6 @@ fn spark() -> Vec<Scene> {
                 See("in 5 s."),
                 Press(ENTER),
                 See("Nothing was started: the file is not a kernel."),
-                Save("ch05-not-a-kernel"),
             ],
         },
         Scene {

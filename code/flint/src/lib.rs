@@ -3,5 +3,7 @@
 
 #![cfg_attr(not(test), no_std)]
 
+pub mod canvas;
 pub mod elf;
+pub mod memory_map;
 pub mod settings;

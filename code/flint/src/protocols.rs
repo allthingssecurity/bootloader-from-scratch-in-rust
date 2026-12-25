@@ -67,3 +67,37 @@ pub struct File {
     pub get_position: extern "efiapi" fn(&File, &mut u64) -> Status,
     pub set_position: extern "efiapi" fn(&File, u64) -> Status,
 }
+
+/// The screen as a field of dots.
+#[repr(C)]
+pub struct Graphics {
+    _functions: [usize; 3],
+    pub mode: &'static GraphicsMode,
+}
+
+#[repr(C)]
+pub struct GraphicsMode {
+    _numbers: [u32; 2],
+    pub shape: &'static ScreenShape,
+    _size_of_shape: usize,
+    pub first_dot: usize,
+}
+
+#[repr(C)]
+pub struct ScreenShape {
+    _version: u32,
+    pub width: u32,
+    pub height: u32,
+    pub colour_order: u32,
+    _masks: [u32; 4],
+    pub dots_per_row: u32,
+}
+
+impl Protocol for Graphics {
+    const NUMBER: Guid = Guid(
+        0x9042_a9de,
+        0x23dc,
+        0x4a38,
+        [0x96, 0xfb, 0x7a, 0xde, 0xd0, 0x80, 0x51, 0x6a],
+    );
+}

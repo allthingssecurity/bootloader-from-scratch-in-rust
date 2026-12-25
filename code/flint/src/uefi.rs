@@ -64,7 +64,15 @@ pub struct BootServices {
         pages: usize,
         address: &mut u64,
     ) -> Status,
-    _memory: [usize; 4],
+    _free_pages: usize,
+    pub get_memory_map: unsafe extern "efiapi" fn(
+        size: &mut usize,
+        room: *mut u8,
+        ticket: &mut usize,
+        line_length: &mut usize,
+        version: &mut u32,
+    ) -> Status,
+    _small_memory: [usize; 2],
     pub create_event: extern "efiapi" fn(
         kind: u32,
         priority: usize,
@@ -85,12 +93,21 @@ pub struct BootServices {
     pub handle_protocol:
         unsafe extern "efiapi" fn(Handle, &Guid, *mut usize) -> Status,
     _find_things: [usize; 5],
-    _programs: [usize; 5],
+    _programs: [usize; 4],
+    pub exit_boot_services:
+        extern "efiapi" fn(flint: Handle, ticket: usize) -> Status,
     _count_and_stall: [usize; 2],
     pub set_watchdog: extern "efiapi" fn(
         seconds: usize,
         code: u64,
         text_size: usize,
         text: usize,
+    ) -> Status,
+    _connect_and_open: [usize; 5],
+    _lists: [usize; 2],
+    pub locate_protocol: unsafe extern "efiapi" fn(
+        &Guid,
+        nothing: usize,
+        table: *mut usize,
     ) -> Status,
 }

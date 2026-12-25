@@ -8,3 +8,7 @@ license.workspace = true
 name = "spark"
 path = "src/main.rs"
 test = false
+
+[dependencies]
+# Only for the description of the screen that flint hands over.
+flint.path = "../flint"

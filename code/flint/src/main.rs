@@ -4,6 +4,7 @@
 #![no_main]
 
 mod disk;
+mod goodbye;
 mod kernel;
 mod keyboard;
 mod memory;
@@ -49,7 +50,7 @@ fn start_a_system(flint: Handle, firmware: &SystemTable) -> Result<(), Reason> {
     if entry.kernel.is_empty() {
         return Err("this name has no kernel yet");
     }
-    firmware.start_kernel(&disk, entry.kernel)
+    firmware.start_kernel(flint, &disk, entry.kernel)
 }
 
 /// Do nothing, so that the text stays on the screen.
