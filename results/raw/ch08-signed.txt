@@ -1,0 +1,10 @@
+  What shall we start?
+
+     Spark, a kernel of our own
+   > Linux, system 1
+
+  Arrow keys move, Enter starts.
+
+You chose: Linux, system 1
+/bin/sh: can't access tty; job control turned off
+~ #

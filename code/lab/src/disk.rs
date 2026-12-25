@@ -24,10 +24,15 @@ pub fn target() -> PathBuf {
 
 /// Build everything and put it on the disk.
 pub fn prepare() -> Result<(), Problem> {
-    let flint = build("flint", "x86_64-unknown-uefi", "flint.efi")?;
+    let flint = build_flint(None)?;
     // This is the one place where every PC looks for a file to start.
     put(&flint, "EFI/BOOT/BOOTX64.EFI")?;
-    let spark = build("spark", "x86_64-unknown-none", "spark")?;
+    let spark = build(
+        Command::new("cargo"),
+        "spark",
+        "x86_64-unknown-none",
+        "spark",
+    )?;
     put(&spark, "spark")?;
     if let Some((kernel, initrd)) = linux::files() {
         put(&kernel, "system-1/vmlinuz")?;
@@ -36,13 +41,24 @@ pub fn prepare() -> Result<(), Problem> {
     Ok(())
 }
 
+/// Build flint. With a fingerprint of `flint.txt`, it accepts only that one.
+pub fn build_flint(settings: Option<&str>) -> Result<PathBuf, Problem> {
+    let mut cargo = Command::new("cargo");
+    match settings {
+        Some(fingerprint) => cargo.env("FLINT_SETTINGS", fingerprint),
+        None => cargo.env_remove("FLINT_SETTINGS"),
+    };
+    build(cargo, "flint", "x86_64-unknown-uefi", "flint.efi")
+}
+
 /// Build one of our programs for the pretend PC.
 fn build(
+    mut cargo: Command,
     name: &str,
     target_name: &str,
     file: &str,
 ) -> Result<PathBuf, Problem> {
-    let status = Command::new("cargo")
+    let status = cargo
         .args(["build", "--quiet", "--release", "--package", name])
         .args(["--target", target_name])
         .current_dir(code())

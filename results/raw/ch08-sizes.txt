@@ -1,0 +1,4 @@
+24576 disk/EFI/BOOT/BOOTX64.EFI
+13521408 disk/system-1/vmlinuz
+28824 signed/EFI/BOOT/BOOTX64.EFI
+13522584 signed/system-1/vmlinuz

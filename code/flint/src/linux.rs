@@ -2,9 +2,10 @@
 //! firmware can load it, and Linux says goodbye to the firmware itself.
 
 use crate::disk::{Disk, Reason};
+use crate::guard;
 use crate::initial_disk::InitialDisk;
 use crate::protocols::LoadedImage;
-use crate::uefi::{Handle, SystemTable};
+use crate::uefi::{ACCESS_DENIED, Handle, SECURITY_VIOLATION, SystemTable};
 use flint::settings::Entry;
 
 const LONGEST_OPTIONS: usize = 1000;
@@ -18,8 +19,9 @@ impl SystemTable {
         entry: &Entry,
     ) -> Result<(), Reason> {
         let kernel = disk.read_file(self, entry.linux)?;
-        let initial_disk =
-            InitialDisk::new(disk.read_file(self, entry.initrd)?);
+        let initrd = disk.read_file(self, entry.initrd)?;
+        guard::check(initrd, entry.fingerprint)?;
+        let initial_disk = InitialDisk::new(initrd);
         let linux = self.load(flint, kernel)?;
 
         // The command line, two bytes for each letter, and a zero.
@@ -51,9 +53,12 @@ impl SystemTable {
             let (file, size) = (kernel.as_ptr(), kernel.len());
             (self.boot.load_image)(false, flint, 0, file, size, &mut program)
         };
-        if status != 0 {
-            return Err("the firmware cannot load the kernel");
+        match status {
+            0 => Ok(program),
+            ACCESS_DENIED | SECURITY_VIOLATION => {
+                Err("the firmware refuses the kernel")
+            }
+            _ => Err("the firmware cannot load the kernel"),
         }
-        Ok(program)
     }
 }

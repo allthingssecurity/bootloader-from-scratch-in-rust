@@ -1,0 +1,12 @@
+  What shall we start?
+
+     Spark, a kernel of our own
+   > Linux, system 1
+
+  Arrow keys move, Enter starts.
+
+You chose: Linux, system 1
+
+Nothing was started: a file has been changed since it was signed.
+
+Press a key to start over.

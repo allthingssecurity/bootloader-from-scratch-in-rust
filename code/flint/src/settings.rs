@@ -15,6 +15,8 @@ pub struct Entry<'a> {
     pub linux: &'a str,
     pub initrd: &'a str,
     pub options: &'a str,
+    /// The fingerprint of the kernel of our own, or of the initial disk.
+    pub fingerprint: &'a str,
 }
 
 /// Everything the file says.
@@ -77,6 +79,7 @@ impl<'a> Settings<'a> {
             "linux" => self.last()?.linux = rest,
             "initrd" => self.last()?.initrd = rest,
             "options" => self.last()?.options = rest,
+            "sha256" => self.last()?.fingerprint = rest,
             _ => return Err("flint does not know the first word"),
         }
         Ok(())
@@ -148,6 +151,8 @@ mod tests {
         let entry = settings.entries()[0];
         assert_eq!((entry.linux, entry.initrd), ("a/k", "a/i"));
         assert_eq!(entry.options, "quiet x=/bin/sh");
+        let signed = read("name L\nsha256 12ab\n").unwrap();
+        assert_eq!(signed.entries()[0].fingerprint, "12ab");
     }
 
     #[test]

@@ -1,0 +1,3 @@
+$ cargo run -q -- spoil system-1/initrd
+Changed one bit of signed/system-1/initrd, in byte 4810533.
+The same command again changes it back.

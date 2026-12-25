@@ -1,0 +1,19 @@
+ok      down, up, down, down, Enter
+ok      Martha edits the file
+ok      a mistake in the file
+ok      no file
+ok      a file that is too long
+ok      spark starts by itself after the countdown
+ok      a kernel's file that is only text
+ok      a kernel that is not there
+ok      Linux starts and answers
+ok      a Linux kernel with its first letter changed
+ok      the firmware refuses a flint without a signature
+ok      everything is signed, and Linux starts
+ok      everything is signed, and spark starts
+ok      one bit of flint
+ok      one bit of the Linux kernel
+ok      a Linux kernel without a signature
+ok      one bit of the initial disk
+ok      one bit of spark
+ok      one more word in the settings

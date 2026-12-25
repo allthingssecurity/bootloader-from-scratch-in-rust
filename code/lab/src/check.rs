@@ -2,8 +2,8 @@
 
 use crate::computer::{self, Parts};
 use crate::pc::Pc;
-use crate::{Problem, disk, linux, scenes};
-use std::path::Path;
+use crate::{Problem, disk, key, linux, scenes, seal};
+use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::{fs, io, thread};
@@ -12,9 +12,21 @@ const AT_ONCE: usize = 3;
 
 pub struct Scene {
     pub name: &'static str,
+    pub on: On,
     /// What to change on the disk before the PC is switched on.
     pub change: fn(disk: &Path) -> io::Result<()>,
     pub steps: Vec<Step>,
+}
+
+/// The disk, and whether the firmware checks what it starts.
+#[derive(Clone, Copy, PartialEq)]
+pub enum On {
+    /// The disk that `start` uses.
+    PlainDisk,
+    /// The same disk, but the firmware checks.
+    PlainDiskChecked,
+    /// The signed disk, and the firmware checks.
+    SignedDisk,
 }
 
 #[derive(Clone, Copy)]
@@ -33,7 +45,8 @@ pub enum Step {
 pub fn all(results: Option<&Path>) -> Result<(), Problem> {
     let parts = computer::find()?;
     linux::files().ok_or("Linux is missing: cargo run -- get-linux")?;
-    disk::prepare()?;
+    // This also makes the plain disk.
+    seal::sign(&signed())?;
     if let Some(folder) = results {
         fs::create_dir_all(folder)
             .map_err(|error| format!("cannot make the folder: {error}"))?;
@@ -76,6 +89,11 @@ pub fn all(results: Option<&Path>) -> Result<(), Problem> {
     }
 }
 
+/// The checks have a signed disk of their own, so that yours stays as it is.
+fn signed() -> PathBuf {
+    disk::target().join("check/signed")
+}
+
 fn play(
     parts: &Parts,
     scene: &Scene,
@@ -84,10 +102,18 @@ fn play(
 ) -> Result<(), Problem> {
     // Each scene has a disk of its own, so that it can change it.
     let disk = place.join("disk");
-    disk::copy_folder(&disk::folder(), &disk)
+    let original = match scene.on {
+        On::PlainDisk | On::PlainDiskChecked => disk::folder(),
+        On::SignedDisk => signed(),
+    };
+    disk::copy_folder(&original, &disk)
         .and_then(|()| (scene.change)(&disk))
         .map_err(|error| format!("cannot prepare the disk: {error}"))?;
-    let mut pc = Pc::switch_on(parts, &disk, place)?;
+    let owner = match scene.on {
+        On::PlainDisk => None,
+        On::PlainDiskChecked | On::SignedDisk => Some(key::certificate()?),
+    };
+    let mut pc = Pc::switch_on(parts, &disk, place, owner.as_ref())?;
     for step in &scene.steps {
         match step {
             Step::See(text) => pc.wait_for(text)?,

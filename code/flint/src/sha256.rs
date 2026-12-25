@@ -60,6 +60,20 @@ impl Fingerprint {
         }
         Fingerprint(fingerprint)
     }
+
+    /// Turn the 64 letters and digits back into 32 bytes.
+    pub fn read(text: &str) -> Option<Fingerprint> {
+        let (pairs, rest) = text.as_bytes().as_chunks::<2>();
+        if pairs.len() != 32 || !rest.is_empty() {
+            return None;
+        }
+        let mut fingerprint = [0; 32];
+        for (place, pair) in fingerprint.iter_mut().zip(pairs) {
+            let pair = str::from_utf8(pair).ok()?;
+            *place = u8::from_str_radix(pair, 16).ok()?;
+        }
+        Some(Fingerprint(fingerprint))
+    }
 }
 
 /// Mix 64 bytes of the file into the state.
@@ -129,6 +143,14 @@ mod tests {
         let million = "cdc76e5c9914fb9281a1c7e284d73e67\
                        f1809a48a497200e046d39ccc7112cd0";
         assert_eq!(text(&[b'a'; 1_000_000]), million);
+    }
+
+    #[test]
+    fn a_written_fingerprint_can_be_read() {
+        let fingerprint = Fingerprint::of(b"abc");
+        assert_eq!(Fingerprint::read(&text(b"abc")), Some(fingerprint));
+        assert_eq!(Fingerprint::read(&text(b"abc")[1..]), None);
+        assert_eq!(Fingerprint::read(&"xy".repeat(32)), None);
     }
 
     /// Lengths around the end of a block, where mistakes like to hide. The

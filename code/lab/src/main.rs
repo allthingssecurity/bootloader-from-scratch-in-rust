@@ -3,12 +3,18 @@
 //! `cargo run -- start` builds flint and starts it in QEMU, a pretend PC.
 
 mod check;
+mod chip;
 mod computer;
+mod der;
 mod disk;
+mod key;
 mod linux;
 mod pc;
 mod scenes;
+mod scenes_signed;
 mod screen;
+mod seal;
+mod signature;
 
 use std::path::Path;
 use std::process::ExitCode;
@@ -21,6 +27,9 @@ Usage: cargo run -- WORD
 
   get-linux  fetch a small Linux, about 23 MB
   start      build flint and start it in a window
+  sign       sign a copy of the disk with a key of your own
+  secure     start the signed disk; the firmware checks it
+  spoil FILE change one bit of a file on the signed disk
   check      try every scene without a window and compare";
 
 fn main() -> ExitCode {
@@ -29,6 +38,10 @@ fn main() -> ExitCode {
     let result = match words[..] {
         ["start"] => start(),
         ["get-linux"] => linux::get(),
+        ["sign"] => sign(),
+        ["secure"] => secure(&seal::folder()),
+        ["secure", "disk"] => secure(&disk::folder()),
+        ["spoil", file] => seal::spoil(file),
         ["check"] => check::all(None),
         ["check", folder] => check::all(Some(Path::new(folder))),
         _ => Err(HELP.to_string()),
@@ -50,5 +63,23 @@ fn start() -> Result<(), Problem> {
     }
     println!("Starting the pretend PC. Close its window to switch it off.");
     println!("Linux will talk to you here, in the terminal.");
-    computer::start(&parts, &disk::folder())
+    computer::start(&parts, &disk::folder(), None)
+}
+
+fn sign() -> Result<(), Problem> {
+    seal::sign(&seal::folder())?;
+    println!("Done. The signed copy of the disk is in the folder signed.");
+    Ok(())
+}
+
+/// Start a PC whose firmware trusts only our key. Nothing is built, so the
+/// files stay as they are.
+fn secure(disk: &Path) -> Result<(), Problem> {
+    let parts = computer::find()?;
+    if !disk.is_dir() {
+        return Err("Nothing is signed yet: cargo run -- sign".to_string());
+    }
+    let owner = key::certificate()?;
+    println!("Starting the pretend PC. It checks what it starts.");
+    computer::start(&parts, disk, Some(&owner))
 }

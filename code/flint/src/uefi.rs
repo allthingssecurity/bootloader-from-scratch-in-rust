@@ -5,6 +5,10 @@ use crate::protocols::Guid;
 /// The firmware's answer to a request. Zero means that it worked.
 pub type Status = usize;
 
+/// Two ways to say "I do not trust this program".
+pub const ACCESS_DENIED: Status = 1 << 63 | 15;
+pub const SECURITY_VIOLATION: Status = 1 << 63 | 26;
+
 /// The firmware's ticket for a thing: a program, a disk.
 pub type Handle = usize;
 
