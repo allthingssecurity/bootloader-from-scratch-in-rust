@@ -1,0 +1,11 @@
+target/
+.DS_Store
+__pycache__/
+NvVars
+*.fd
+code/disk/*
+!code/disk/flint.txt
+code/downloads/
+code/keys/
+code/signed/
+code/notebook.txt
