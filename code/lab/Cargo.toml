@@ -3,3 +3,7 @@ name = "lab"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+
+[dependencies]
+# The parts of flint that also run on your own computer.
+flint.path = "../flint"

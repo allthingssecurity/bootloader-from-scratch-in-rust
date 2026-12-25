@@ -1,0 +1,10 @@
+ok      down, up, down, down, Enter
+ok      Martha edits the file
+ok      a mistake in the file
+ok      no file
+ok      a file that is too long
+ok      spark starts by itself after the countdown
+ok      a kernel's file that is only text
+ok      a kernel that is not there
+ok      Linux starts and answers
+ok      a Linux kernel with its first letter changed

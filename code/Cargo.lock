@@ -9,6 +9,9 @@ version = "0.1.0"
 [[package]]
 name = "lab"
 version = "0.1.0"
+dependencies = [
+ "flint",
+]
 
 [[package]]
 name = "spark"

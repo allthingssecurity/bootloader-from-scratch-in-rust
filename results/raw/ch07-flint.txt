@@ -1,0 +1,12 @@
+# What the library's computer can start.
+# flint reads this file each time the computer is switched on.
+
+wait 5
+
+name Spark, a kernel of our own
+kernel spark
+
+name Linux, system 1
+linux system-1/vmlinuz
+initrd system-1/initrd
+options console=ttyS0 quiet rdinit=/bin/sh

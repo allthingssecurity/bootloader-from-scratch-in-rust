@@ -5,8 +5,10 @@
 
 mod disk;
 mod goodbye;
+mod initial_disk;
 mod kernel;
 mod keyboard;
+mod linux;
 mod memory;
 mod menu;
 mod protocols;
@@ -47,6 +49,9 @@ fn start_a_system(flint: Handle, firmware: &SystemTable) -> Result<(), Reason> {
     let chosen = menu::choose(firmware, names, settings.seconds);
     let entry = entries[chosen];
     firmware.say(format_args!("\nYou chose: {}\n", entry.name));
+    if !entry.linux.is_empty() {
+        return firmware.start_linux(flint, &disk, &entry);
+    }
     if entry.kernel.is_empty() {
         return Err("this name has no kernel yet");
     }

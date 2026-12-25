@@ -14,7 +14,7 @@ pub struct Disk {
 
 impl SystemTable {
     /// Ask the firmware for one of the tables that belong to a thing.
-    fn table_of<T: Protocol>(&self, thing: Handle) -> Option<&'static T> {
+    pub fn table_of<T: Protocol>(&self, thing: Handle) -> Option<&'static T> {
         let mut table = None;
         // SAFETY: the number says which table we get, and `Protocol` keeps
         // number and table together.
@@ -94,7 +94,9 @@ impl Disk {
             return Err("the file's name is too long");
         }
         for (place, letter) in wide_name.iter_mut().zip(name.encode_utf16()) {
-            *place = letter;
+            // Between a folder and its file the firmware wants a `\`.
+            let slash = letter == u16::from(b'/');
+            *place = if slash { u16::from(b'\\') } else { letter };
         }
         let mut file = None;
         // SAFETY: the name ends with a zero.

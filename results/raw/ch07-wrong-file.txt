@@ -1,0 +1,5 @@
+vmlinuz-virt: 13521408 bytes, and the right ones
+downloads/initramfs-virt is not the file we want.
+  wanted 229a8c43670fb2bebcfa8d8970cd91db64475b96ac00e7b949f6b681ff61c878
+  found  2ec32a0cb95d88feeb2010ee0aa54229a043e4576829b3304f3208a38a034fca
+Delete it and try again.

@@ -1,0 +1,2 @@
+vmlinuz-virt: 13521408 bytes, and the right ones
+initramfs-virt: 9621066 bytes, and the right ones

@@ -1,7 +1,7 @@
 //! Builds flint and puts it on the disk of the pretend PC. That disk is a
 //! folder on your computer: `disk/`. QEMU shows it to the PC as a disk.
 
-use crate::Problem;
+use crate::{Problem, linux};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::{fs, io};
@@ -28,7 +28,12 @@ pub fn prepare() -> Result<(), Problem> {
     // This is the one place where every PC looks for a file to start.
     put(&flint, "EFI/BOOT/BOOTX64.EFI")?;
     let spark = build("spark", "x86_64-unknown-none", "spark")?;
-    put(&spark, "spark")
+    put(&spark, "spark")?;
+    if let Some((kernel, initrd)) = linux::files() {
+        put(&kernel, "system-1/vmlinuz")?;
+        put(&initrd, "system-1/initrd")?;
+    }
+    Ok(())
 }
 
 /// Build one of our programs for the pretend PC.

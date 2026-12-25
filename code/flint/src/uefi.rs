@@ -89,11 +89,33 @@ pub struct BootServices {
     _signal_event: usize,
     pub close_event: extern "efiapi" fn(Event) -> Status,
     _check_event: usize,
-    _change_protocols: [usize; 3],
+    pub install_protocol: unsafe extern "efiapi" fn(
+        thing: &mut Handle,
+        &Guid,
+        kind: u32,
+        table: usize,
+    ) -> Status,
+    _reinstall_protocol: usize,
+    pub uninstall_protocol:
+        extern "efiapi" fn(thing: Handle, &Guid, table: usize) -> Status,
     pub handle_protocol:
         unsafe extern "efiapi" fn(Handle, &Guid, *mut usize) -> Status,
     _find_things: [usize; 5],
-    _programs: [usize; 4],
+    pub load_image: unsafe extern "efiapi" fn(
+        from_boot_list: bool,
+        flint: Handle,
+        path: usize,
+        file: *const u8,
+        size: usize,
+        program: &mut Handle,
+    ) -> Status,
+    pub start_image: extern "efiapi" fn(
+        program: Handle,
+        text_size: usize,
+        text: usize,
+    ) -> Status,
+    _exit: usize,
+    _unload_image: usize,
     pub exit_boot_services:
         extern "efiapi" fn(flint: Handle, ticket: usize) -> Status,
     _count_and_stall: [usize; 2],

@@ -13,6 +13,7 @@ pub fn all() -> Vec<Scene> {
     let mut scenes = menu();
     scenes.extend(settings());
     scenes.extend(spark());
+    scenes.extend(linux());
     scenes
 }
 
@@ -23,18 +24,15 @@ fn menu() -> Vec<Scene> {
         steps: vec![
             See("in 5 s."),
             Press(DOWN),
-            See("> Start the library's computer"),
+            See("> Linux, system 1"),
             Press(UP),
             See("> Spark, a kernel of our own"),
             Press(DOWN),
             // The mark stops at the last line.
             Press(DOWN),
-            See("> Start the library's computer"),
+            See("> Linux, system 1"),
             Press(ENTER),
-            See("You chose: Start the library's computer"),
-            See("Nothing was started: this name has no kernel yet."),
-            Press(ENTER),
-            See("in 5 s."),
+            See("You chose: Linux, system 1"),
         ],
     }]
 }
@@ -91,8 +89,6 @@ fn spark() -> Vec<Scene> {
             steps: vec![
                 See("Hello from spark, a kernel of our own."),
                 See("The picture is ready."),
-                Save("ch06-spark"),
-                Picture("ch06-spark"),
             ],
         },
         Scene {
@@ -111,6 +107,56 @@ fn spark() -> Vec<Scene> {
                 See("in 5 s."),
                 Press(ENTER),
                 See("Nothing was started: the file is not on the disk."),
+            ],
+        },
+    ]
+}
+
+fn linux() -> Vec<Scene> {
+    vec![
+        Scene {
+            name: "Linux starts and answers",
+            change: |_| Ok(()),
+            steps: vec![
+                See("in 5 s."),
+                Save("ch07-menu"),
+                Press(DOWN),
+                See("> Linux, system 1"),
+                Press(ENTER),
+                See("~ #"),
+                Save("ch07-prompt"),
+                Press("busybox uname -a\r"),
+                See("7.3.9-0-virt"),
+                Press("busybox ls\r"),
+                See("media"),
+                Press("busybox mount -t proc proc /proc\r"),
+                Press("busybox cat /proc/cmdline\r"),
+                See("quiet rdinit=/bin/sh"),
+                Save("ch07-linux"),
+                // Linux can also use the window, once it has the right parts.
+                Press("busybox mount -t devtmpfs dev /dev\r"),
+                Press("busybox modprobe virtio-gpu\r"),
+                Press("busybox uname -a > /dev/tty0; echo ready\r"),
+                See("ready\n~ #"),
+                Save("ch07-window"),
+                Picture("ch07-window"),
+            ],
+        },
+        Scene {
+            name: "a Linux kernel with its first letter changed",
+            change: |disk| {
+                let file = disk.join("system-1/vmlinuz");
+                let mut kernel = fs::read(&file)?;
+                kernel[0] = b'X';
+                fs::write(&file, kernel)
+            },
+            steps: vec![
+                See("in 5 s."),
+                Press(DOWN),
+                Press(ENTER),
+                See(
+                    "Nothing was started: the firmware cannot load the kernel.",
+                ),
             ],
         },
     ]

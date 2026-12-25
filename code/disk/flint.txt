@@ -6,4 +6,7 @@ wait 5
 name Spark, a kernel of our own
 kernel spark
 
-name Start the library's computer
+name Linux, system 1
+linux system-1/vmlinuz
+initrd system-1/initrd
+options console=ttyS0 quiet rdinit=/bin/sh

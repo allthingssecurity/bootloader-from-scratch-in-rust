@@ -11,6 +11,10 @@ pub struct Entry<'a> {
     pub name: &'a str,
     /// The file of a kernel of our own.
     pub kernel: &'a str,
+    /// The file of a Linux kernel, its initial disk and its command line.
+    pub linux: &'a str,
+    pub initrd: &'a str,
+    pub options: &'a str,
 }
 
 /// Everything the file says.
@@ -70,6 +74,9 @@ impl<'a> Settings<'a> {
                 ..Entry::default()
             })?,
             "kernel" => self.last()?.kernel = rest,
+            "linux" => self.last()?.linux = rest,
+            "initrd" => self.last()?.initrd = rest,
+            "options" => self.last()?.options = rest,
             _ => return Err("flint does not know the first word"),
         }
         Ok(())
@@ -132,6 +139,15 @@ mod tests {
         assert_eq!(settings.entries()[0].kernel, "spark");
         assert_eq!(settings.entries()[1].kernel, "");
         assert_eq!(mistake("kernel spark"), (1, "a name has to come first"));
+    }
+
+    #[test]
+    fn linux_has_three_lines() {
+        let text = "name L\nlinux a/k\ninitrd a/i\noptions quiet x=/bin/sh\n";
+        let settings = read(text).unwrap();
+        let entry = settings.entries()[0];
+        assert_eq!((entry.linux, entry.initrd), ("a/k", "a/i"));
+        assert_eq!(entry.options, "quiet x=/bin/sh");
     }
 
     #[test]

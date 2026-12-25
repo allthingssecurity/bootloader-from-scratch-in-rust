@@ -1,0 +1,19 @@
+  What shall we start?
+
+     Spark, a kernel of our own
+   > Linux, system 1
+
+  Arrow keys move, Enter starts.
+
+You chose: Linux, system 1
+/bin/sh: can't access tty; job control turned off
+~ # busybox uname -a
+Linux (none) 7.3.9-0-virt #1-Alpine SMP PREEMPT_DYNAMIC 2026-12-15 07:12:22 x86_
+64 Linux
+~ # busybox ls
+bin      etc      lib      newroot  root     sbin     usr
+dev      init     media    proc     run      sys      var
+~ # busybox mount -t proc proc /proc
+~ # busybox cat /proc/cmdline
+console=ttyS0 quiet rdinit=/bin/sh
+~ #

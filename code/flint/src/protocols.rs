@@ -2,6 +2,7 @@
 //! protocols, and finds them by a number.
 
 use crate::uefi::{Handle, Status};
+use core::cell::Cell;
 
 /// The number of a protocol. No two protocols in the world have the same.
 #[repr(C)]
@@ -17,6 +18,10 @@ pub trait Protocol {
 pub struct LoadedImage {
     _revision_parent_and_system: [usize; 3],
     pub disk: Handle,
+    _path: [usize; 2],
+    /// Text that the program reads when it starts. We may change it.
+    pub options_size: Cell<u32>,
+    pub options: Cell<*const u16>,
 }
 
 impl Protocol for LoadedImage {
@@ -101,3 +106,27 @@ impl Protocol for Graphics {
         [0x96, 0xfb, 0x7a, 0xde, 0xd0, 0x80, 0x51, 0x6a],
     );
 }
+
+/// The number that belongs to the name of a place.
+pub const PATH: Guid = Guid(
+    0x0957_6e91,
+    0x6d3f,
+    0x11d2,
+    [0x8e, 0x39, 0x00, 0xa0, 0xc9, 0x69, 0x72, 0x3b],
+);
+
+/// The number of "somebody here can load a file for you".
+pub const LOAD_FILE: Guid = Guid(
+    0x4006_c0c1,
+    0xfcb3,
+    0x403e,
+    [0x99, 0x6d, 0x4a, 0x6c, 0x87, 0x24, 0xe0, 0x6d],
+);
+
+/// The number that Linux has chosen for its initial disk.
+pub const LINUX_INITIAL_DISK: Guid = Guid(
+    0x5568_e427,
+    0x68fc,
+    0x4f3d,
+    [0xac, 0x74, 0xca, 0x55, 0x52, 0x31, 0xcc, 0x68],
+);
